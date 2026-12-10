@@ -89,3 +89,13 @@ def test_document_for_home_assistant():
     assert room.document() == {"up": True, "temperature_f": 71.6, "humidity": 45.0}
     room.updated -= 600
     assert room.document()["up"] is False
+
+
+def test_stop_then_join_returns():
+    # Thread.join() calls Thread._stop(): a stop event named _stop shadowed it
+    # (rpi_lcars#26).
+    room = R.Room(poll_seconds=60, device=FakeSHT(reading(22.0, 45.0)))
+    room.start()
+    room.stop()
+    room.join(5)
+    assert not room.is_alive()
