@@ -72,3 +72,13 @@ def test_feed_keeps_the_last_answer_while_down():
     assert not feed.poll()
     assert feed.data == {"ok": 1} and feed.age() == 30 and feed.error == "OFFLINE"
     assert m.get("lcars_feed_requests_total", feed="wigle", result="error") == 1
+
+
+def test_feed_stop_then_join_returns():
+    # Thread.join() calls Thread._stop(): a stop event named _stop shadowed it
+    # (rpi_lcars#26).
+    feed = JsonFeed("wigle", "http://x/api/status", 60, opener=Opener({"ok": 1}))
+    feed.start()
+    feed.stop()
+    feed.join(5)
+    assert not feed.is_alive()

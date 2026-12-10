@@ -19,7 +19,7 @@ class JsonFeed(threading.Thread):
         super().__init__(name=f"feed-{name}", daemon=True)
         self.feed, self.url, self.poll_seconds = name, url, poll_seconds
         self.metrics, self.opener, self.timeout, self.now = metrics, opener, timeout, now
-        self._stop = threading.Event()
+        self._halt = threading.Event()
         self._lock = threading.Lock()
         self._data = None
         self.updated = None  # time.time() of the last answer
@@ -62,9 +62,9 @@ class JsonFeed(threading.Thread):
         return json.loads(body)
 
     def run(self):
-        while not self._stop.is_set():
+        while not self._halt.is_set():
             self.poll()
-            self._stop.wait(self.poll_seconds)
+            self._halt.wait(self.poll_seconds)
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()

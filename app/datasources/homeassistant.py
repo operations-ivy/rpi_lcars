@@ -47,7 +47,7 @@ class HomeAssistant(threading.Thread):
         self.events_updated = None  # clock() of the last full answer
         self._lock = threading.Lock()
         self._calls = queue.Queue()
-        self._stop = threading.Event()
+        self._halt = threading.Event()
         self.connected = False
         self.error = "" if token else "NO TOKEN"
         self.unit = "°F"
@@ -108,7 +108,7 @@ class HomeAssistant(threading.Thread):
         self._calls.put((domain, service, data))
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
         self._calls.put(None)
 
     # The thread's side.
@@ -118,7 +118,7 @@ class HomeAssistant(threading.Thread):
             return
         self._fetch_config()
         next_poll = 0.0
-        while not self._stop.is_set():
+        while not self._halt.is_set():
             if self.clock() >= next_poll:
                 self.poll()
                 next_poll = self.clock() + self.poll_seconds

@@ -61,7 +61,7 @@ class Room(threading.Thread):
         super().__init__(name="room", daemon=True)
         self.device = device or I2C(bus, address)
         self.offset, self.poll_seconds, self.metrics = offset, poll_seconds, metrics
-        self._stop = threading.Event()
+        self._halt = threading.Event()
         self.temperature = self.humidity = None
         self.updated = None
         self.error = ""
@@ -102,9 +102,9 @@ class Room(threading.Thread):
                 "humidity": round(self.humidity, 1) if up else None}
 
     def run(self):
-        while not self._stop.is_set():
+        while not self._halt.is_set():
             self.poll()
-            self._stop.wait(self.poll_seconds)
+            self._halt.wait(self.poll_seconds)
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
